@@ -10,13 +10,17 @@ Deepak Kumar Soni, Dr. Deepak Singh,Meetesh Nevendra
 Attention-Based Deep Learning for Sonified Protein
 AVP Classification
 
-## Dataset Preparation and Sonification
+## Dataset Preparation
 
-The `dataset_preparation/fasta_to_protein_music/` directory contains five Jupyter notebooks implementing the conversion of protein sequences from the combined ENNAVIA FASTA collection into WAV audio files.
+The dataset-preparation workflow is organized into two stages.
 
-The combined FASTA collection contains records from ENNAVIA-A, ENNAVIA-B, ENNAVIA-C, and ENNAVIA-D. Audio files were generated from this combined collection and subsequently organized according to their ENNAVIA subset and class labels for the downstream experiments.
+### 1. FASTA-to-audio conversion
 
-Five sonification strategies are included:
+The `dataset_preparation/fasta_to_protein_music/` directory contains five Jupyter notebooks for converting protein sequences from the combined ENNAVIA FASTA collection into WAV audio files.
+
+The combined FASTA collection contains records from ENNAVIA-A, ENNAVIA-B, ENNAVIA-C, and ENNAVIA-D. Audio files were generated from this combined collection and subsequently organized according to their ENNAVIA subset and class labels for downstream experiments.
+
+The five sonification strategies are:
 
 1. Direct amino-acid mapping
 2. Rhythm and dynamics mapping
@@ -24,8 +28,19 @@ Five sonification strategies are included:
 4. Molecular-mass-based mapping
 5. Isoelectric-point (pI)-based mapping
 
-Each notebook contains the corresponding amino-acid mapping and audio-generation implementation. The audio-generation code uses a sampling rate of 44.1 kHz. Further details of the mapping tables and signal-generation settings are provided in the directory README.
+The audio-generation code uses a sampling rate of 44.1 kHz. Details of the mapping tables and signal-generation settings are provided in the directory README.
 
+### 2. Audio-to-spectrogram conversion
+
+The `dataset_preparation/spectrogram_generation/` directory contains five notebooks that convert the WAV files produced by the above sonification strategies into Mel-spectrogram images for ENNAVIA-A, ENNAVIA-B, ENNAVIA-C, and ENNAVIA-D.
+
+The common processing steps are:
+- Load the WAV audio while retaining its original sampling rate.
+- Compute a Mel-spectrogram using 128 Mel bands and an upper frequency limit of 8,000 Hz.
+- Convert the Mel power representation to decibels using the maximum value as the reference.
+- Save the spectrogram as an image without axis labels.
+
+The four notebooks for direct mapping, hydrophobicity, molecular mass, and pI use the default hop length and plotting configuration. The rhythm-and-dynamics notebook uses `hop_length=256`, a `10 × 3` figure size, the `magma` colormap, and 300 DPI. Thus, the conversion approach is shared, but the saved visualization settings are not identical across all five notebooks. The individual notebook settings are documented in `spectrogram_generation/README.md`.
 ## Main Classification Models
 
 Four experimental configurations were developed and evaluated using the ENNAVIA datasets:
