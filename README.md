@@ -10,6 +10,36 @@ Deepak Kumar Soni, Dr. Deepak Singh,Meetesh Nevendra
 Attention-Based Deep Learning for Sonified Protein
 AVP Classification
 
+## Dataset Preparation and Sonification
+
+The `dataset_preparation/fasta_to_protein_music/` directory contains five Jupyter notebooks implementing the conversion of protein sequences from the combined ENNAVIA FASTA collection into WAV audio files.
+
+The combined FASTA collection contains records from ENNAVIA-A, ENNAVIA-B, ENNAVIA-C, and ENNAVIA-D. Audio files were generated from this combined collection and subsequently organized according to their ENNAVIA subset and class labels for the downstream experiments.
+
+Five sonification strategies are included:
+
+1. Direct amino-acid mapping
+2. Rhythm and dynamics mapping
+3. Hydrophobicity-based mapping
+4. Molecular-mass-based mapping
+5. Isoelectric-point (pI)-based mapping
+
+Each notebook contains the corresponding amino-acid mapping and audio-generation implementation. The audio-generation code uses a sampling rate of 44.1 kHz. Further details of the mapping tables and signal-generation settings are provided in the directory README.
+
+## Main Classification Models
+
+Four experimental configurations were developed and evaluated using the ENNAVIA datasets:
+
+| Dataset | Model | Spectrogram representation |
+|---|---|---|
+| ENNAVIA-A | InceptionV3 | Rhythm and dynamics mapping |
+| ENNAVIA-B | InceptionV3 with squeeze-and-excitation (SE) attention | pI-based mapping |
+| ENNAVIA-C | ResNet50 with convolutional block attention module (CBAM) | Molecular-mass mapping |
+| ENNAVIA-D | ResNet50 with convolutional block attention module (CBAM) | Molecular-mass mapping |
+
+The main implementation files contain the Python code used for the corresponding dataset experiments, including representation processing, model development, training, and evaluation.
+
+
 Models:
 - ENNAVIA A – InceptionV3 
 - ENNAVIA B – InceptionV3 + SE Attention
