@@ -1,0 +1,6 @@
+numpy
+pandas
+matplotlib
+opencv-python
+scikit-learn
+tensorflow==2.20.0
