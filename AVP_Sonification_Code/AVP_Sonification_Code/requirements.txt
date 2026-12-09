@@ -1,0 +1,23 @@
+# Core
+numpy>=1.24
+scipy>=1.10
+pandas>=2.0
+PyYAML>=6.0
+
+# Audio / spectral features
+librosa>=0.10.1
+soundfile>=0.12.1
+
+# Imaging / plotting
+matplotlib>=3.7
+Pillow>=10.0
+
+# Deep learning  (for a specific CUDA build, install these first from pytorch.org)
+torch>=2.1
+torchvision>=0.16
+
+# Metrics helpers used only for ROC curve points in figures
+scikit-learn>=1.3
+
+# Tests (optional)
+pytest>=7.4

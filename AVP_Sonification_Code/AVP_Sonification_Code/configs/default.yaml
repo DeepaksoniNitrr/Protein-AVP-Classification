@@ -1,0 +1,170 @@
+# ---------------------------------------------------------------------------
+# Default configuration. Every value here is read by run.py; command-line
+# flags override individual entries. No experimental result is stored in this
+# file -- only settings.
+# ---------------------------------------------------------------------------
+
+paths:
+  raw_dir: data/raw           # <SUBSET>/positive.fasta, <SUBSET>/negative.fasta
+  splits_dir: data/splits
+  audio_dir: data/audio
+  images_dir: data/images
+  results_dir: results
+
+subsets: [A, B, C, D]
+
+# Sonification mapping carried forward for each subset (manuscript Section III-B).
+# Options: direct | hydrophobicity | mass | pi | rhythm
+subset_mapping:
+  A: rhythm
+  B: pi
+  C: mass
+  D: mass
+
+# Backbone / attention configuration reported for each subset (manuscript Table II).
+# These were fixed before the final runs and are NOT re-selected from test scores.
+subset_model:
+  A: {backbone: inceptionv3, attention: se}
+  B: {backbone: inceptionv3, attention: se}
+  C: {backbone: resnet50,    attention: cbam}
+  D: {backbone: resnet50,    attention: cbam}
+
+split:
+  ratios: [0.70, 0.15, 0.15]   # train / val / test, applied per class
+  seed: 42                     # numpy RandomState seed for the partition
+  use_published_counts: true   # prefer the exact per-class counts of Table I
+
+# ---------------------------------------------------------------------------
+# Sonification (Eq. 2):  X(t) = sum_i A_i g(t; D_i) sin(2*pi*f_i*t + phi_i + tau_i)
+# Property values come from fixed biochemical lookup tables and are converted
+# straight into auditory parameters by the constants below (no data-driven
+# normalization).
+# ---------------------------------------------------------------------------
+sonification:
+  sample_rate: 44100           # Hz, mono
+  base_duration: 0.12          # s per residue tone
+  base_amplitude: 0.80         # linear, before final peak normalization
+  crossfade: 0.020             # s of overlap-add crossfade between tones
+  ramp_fraction: 0.25          # attack/release as fraction of tone duration
+  peak_normalization: 0.95     # final peak amplitude
+  antialias: true              # Butterworth low-pass before writing the WAV
+  antialias_cutoff_fraction: 0.45   # x sample_rate
+  antialias_order: 8
+  min_frequency: 20.0          # Hz, hard clamp
+  max_frequency_fraction: 0.45 # x sample_rate, hard clamp (Nyquist guard)
+
+  # Frequency assignment per mapping
+  direct_base_frequency: 220.0 # Hz; f = base * 2**(k/12), k = index in sorted alphabet
+  direct_semitone_step: 1      # semitones between consecutive residues of the alphabet
+
+  hydrophobicity_center_frequency: 440.0  # Hz at hydropathy 0
+  hydrophobicity_octave_scale: 4.5        # hydropathy units per octave (Kyte-Doolittle range)
+  hydrophobicity_amplitude_span: 0.40     # amplitude varies by +/- this fraction
+
+  mass_hz_per_dalton: 3.0      # f = 3.0 * residue molecular weight (Da)
+  pi_hz_per_unit: 60.0         # f = 60.0 * isoelectric point
+
+  # Rhythm-dynamics mapping: residue group controls duration and amplitude,
+  # so temporal structure changes rather than pitch only.
+  rhythm_group_duration:
+    nonpolar_aliphatic: 0.08
+    aromatic: 0.18
+    polar_uncharged: 0.12
+    positive: 0.15
+    negative: 0.15
+  rhythm_group_amplitude:
+    nonpolar_aliphatic: 0.60
+    aromatic: 1.00
+    polar_uncharged: 0.75
+    positive: 0.90
+    negative: 0.90
+
+  # Timbre term tau_i(t) = index * sin(2*pi*f_mod*t): per-group frequency modulation.
+  timbre_modulation_index:
+    nonpolar_aliphatic: 0.00
+    aromatic: 0.60
+    polar_uncharged: 0.20
+    positive: 0.40
+    negative: 0.40
+  timbre_modulation_frequency:
+    nonpolar_aliphatic: 0.0
+    aromatic: 11.0
+    polar_uncharged: 5.0
+    positive: 7.0
+    negative: 9.0
+
+  # Random amino-acid-to-frequency control (manuscript Section IV-G):
+  # one fixed one-to-one permutation of the direct frequency table.
+  random_mapping_seed: 0
+
+# ---------------------------------------------------------------------------
+# Spectral images (Supplementary Table S3)
+# ---------------------------------------------------------------------------
+spectral:
+  representation: spectrogram  # spectrogram | chromagram | mfcc
+  n_fft: 2048
+  hop_length: 512
+  window: hann
+  n_mels: 128
+  fmax: 8000
+  n_mfcc: 13
+  image_size: 299              # square PNG, px
+  dpi: 100
+  cmap: magma
+  bare: true                   # no axes, ticks, labels, margins or colorbar
+
+# ---------------------------------------------------------------------------
+# Training (manuscript Section III-D, Supplementary Table S2)
+# ---------------------------------------------------------------------------
+train:
+  input_size: 299
+  batch_size: 32
+  max_epochs: 200
+  optimizer: adam
+  learning_rate: 1.0e-4
+  lr_decay_rate: 0.9
+  lr_decay_steps: 10000        # optimization steps
+  lr_decay_staircase: false
+  dropout: 0.5
+  l2_lambda: 0.01              # on the 512-unit dense layer weight only
+  dense_units: 512
+  early_stopping_patience: 25
+  early_stopping_metric: val_loss
+  restore_best_weights: true
+  include_l2_in_reported_loss: true
+  seeds: [42, 123, 2024, 3407, 7777]
+  num_workers: 0               # 0 keeps ordering fully deterministic on Windows
+  pin_memory: true
+  device: auto                 # auto | cuda | cpu
+  deterministic: true
+  threshold: 0.5
+
+augmentation:
+  horizontal_flip_p: 0.5
+  vertical_flip_p: 0.5
+  brightness_range: [0.8, 1.2]
+  normalize_mean: [0.485, 0.456, 0.406]
+  normalize_std: [0.229, 0.224, 0.225]
+
+model:
+  se_reduction: 16
+  cbam_reduction: 8
+  cbam_spatial_kernel: 7
+  pretrained: true
+  finetune:
+    resnet50: [layer4]
+    inceptionv3: [Mixed_7b, Mixed_7c]
+  custom_cnn_channels: [32, 64, 128, 256]
+
+ablation:
+  backbones: [cnn, resnet50, inceptionv3]
+  attentions: [none, se, cbam]
+
+# Single-run control (earlier protocol: patience 15, its own stratified split)
+control:
+  subset: B
+  backbone: inceptionv3
+  attention: se
+  seed: 42
+  early_stopping_patience: 15
+  split_seed: 42
