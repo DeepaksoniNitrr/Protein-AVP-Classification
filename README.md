@@ -56,7 +56,7 @@ The main implementation files contain the Python code used for the corresponding
 
 
 Models:
-- ENNAVIA A – InceptionV3 
+- ENNAVIA A – InceptionV3 + SE Attention 
 - ENNAVIA B – InceptionV3 + SE Attention
 - ENNAVIA C – ResNet50 + CBAM
 - ENNAVIA D – ResNet50 + CBAM
@@ -67,7 +67,7 @@ This repository contains the implementation codes used in the study on viral pro
 
 Four experimental models were developed and evaluated:
 
-ENNAVIA A – InceptionV3 with spectrogram representations based on rhythm and dynamics mapping.
+ENNAVIA A – InceptionV3 combined with SE attention mechanism using spectrogram representations based on rhythm and dynamics mapping.
 
 ENNAVIA B – InceptionV3 combined with SE attention mechanism using pI (isoelectric point) based spectrogram mapping.
 
