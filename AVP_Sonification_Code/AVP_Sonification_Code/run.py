@@ -292,7 +292,7 @@ def cmd_gradcam(args) -> int:
         test_frame = manifest[manifest["split"] == "test"].reset_index(drop=True)
         dataset = SpectrogramDataset(
             frame=test_frame, images_dir=config["paths"]["images_dir"], subset=subset,
-            split="test", input_size=int(config["train"].get("input_size", 299)),
+            split="test", input_size=int(config["train"].get("input_size", 224)),
             augment=False, augmentation=config.get("augmentation", {}),
         )
         index_of = {str(pid): i for i, pid in enumerate(dataset.frame["peptide_id"])}
