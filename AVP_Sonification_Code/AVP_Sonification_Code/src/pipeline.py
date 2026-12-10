@@ -294,7 +294,7 @@ def stage_selftest(config: dict, out_dir: str | Path | None = None) -> bool:
 
         from .models import all_configurations, build_model, display_name
 
-        size = int(config["train"].get("input_size", 299))
+        size = int(config["train"].get("input_size", 224))
         batch = torch.randn(2, 3, size, size)
         local = copy.deepcopy(config)
         local.setdefault("model", {})["pretrained"] = False  # no download during the self-test
