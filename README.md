@@ -47,7 +47,7 @@ Four experimental configurations were developed and evaluated using the ENNAVIA 
 
 | Dataset | Model | Spectrogram representation |
 |---|---|---|
-| ENNAVIA-A | InceptionV3 | Rhythm and dynamics mapping |
+| ENNAVIA-A | InceptionV3 with squeeze-and-excitation (SE) attention | Rhythm and dynamics mapping |
 | ENNAVIA-B | InceptionV3 with squeeze-and-excitation (SE) attention | pI-based mapping |
 | ENNAVIA-C | ResNet50 with convolutional block attention module (CBAM) | Molecular-mass mapping |
 | ENNAVIA-D | ResNet50 with convolutional block attention module (CBAM) | Molecular-mass mapping |
