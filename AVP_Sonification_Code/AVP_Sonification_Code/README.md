@@ -130,7 +130,7 @@ results/figures/                       roc_*.png, confusion_*.png, loss_*.png, g
 | Mel-spectrogram | 128 mel bands, `fmax` 8 kHz, axes/labels/margins/colorbar removed |
 | MFCC | 13 cepstral coefficients |
 | Chromagram | STFT-based (librosa) |
-| Input image | 299 × 299, ImageNet channel statistics |
+| Input image | 224 × 224 × 3, ImageNet channel statistics |
 | Augmentation (train only) | horizontal flip p=0.5, vertical flip p=0.5, brightness ∈ [0.8, 1.2] |
 | Optimizer | Adam, lr 1e-4, batch size 32 |
 | LR schedule | × 0.9 every 10 000 optimization steps |
