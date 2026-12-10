@@ -111,7 +111,7 @@ def build_dataloaders(config: dict, subset: str, seed: int, splits=SPLITS) -> di
             images_dir=paths["images_dir"],
             subset=subset,
             split=split,
-            input_size=int(train_config.get("input_size", 299)),
+            input_size=int(train_config.get("input_size", 224)),
             augment=is_train,
             augmentation=config.get("augmentation", {}),
         )
