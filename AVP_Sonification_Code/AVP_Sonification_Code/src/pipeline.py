@@ -180,7 +180,7 @@ def stage_images(config: dict, subset: str, representation: str | None = None,
     frame = load_split(paths["splits_dir"], subset)
 
     print(f"[images] ENNAVIA-{subset}: {representation}, {len(frame)} peptides, "
-          f"{spectral.get('image_size', 299)}x{spectral.get('image_size', 299)} px")
+          f"{spectral.get('image_size', 224)}x{spectral.get('image_size', 224)} x{spectral.get('image_size', 3)} px")
 
     written = 0
     for position, row in enumerate(frame.itertuples(), start=1):
